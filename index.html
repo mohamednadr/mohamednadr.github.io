@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a1f">
+<meta name="robots" content="noindex, nofollow">
+<title>هدية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#f7d98b;
+    --gold-2:#e3b465;
+    --rose:#ffb9cc;
+    --ink:#f4efe6;
+    --muted:#b3adc4;
+    --line:rgba(247,217,139,.26);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    margin:0;
+    min-height:100%;
+    color:var(--ink);
+    font-family:'Almarai',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(120% 80% at 50% 0%, #221547 0%, #120c2b 42%, #07091b 100%);
+    overflow-x:hidden;
+  }
+  #dots{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .dot{position:absolute;border-radius:50%;background:#fff;animation:tw 5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.85;transform:scale(1.15)}}
+
+  .stage{
+    position:relative;z-index:1;
+    min-height:100dvh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:26px 18px calc(26px + env(safe-area-inset-bottom));
+    gap:14px;
+  }
+
+  /* ---------- lock screen ---------- */
+  #lock{
+    width:min(94vw,420px);
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  #lock.bye{opacity:0;transform:translateY(-14px);pointer-events:none}
+  .kicker{
+    font-size:.82rem;letter-spacing:.14em;color:var(--gold);
+    opacity:.85;
+  }
+  .lock-title{
+    margin:0;font-size:clamp(1.5rem,6.4vw,2rem);font-weight:700;line-height:1.5;
+    text-align:center;
+  }
+  .lock-sub{margin:0;font-size:.95rem;color:var(--muted);text-align:center;line-height:1.8}
+
+  .code-box{
+    width:100%;
+    display:flex;flex-direction:column;gap:12px;
+    padding:22px 18px 18px;
+    background:linear-gradient(180deg,rgba(28,21,60,.9),rgba(13,10,32,.92));
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:0 22px 60px rgba(0,0,0,.45);
+  }
+  #code{
+    width:100%;
+    padding:14px 10px;
+    text-align:center;
+    font-family:inherit;
+    font-size:1.7rem;
+    letter-spacing:.55em;
+    text-indent:.55em;
+    color:var(--ink);
+    background:rgba(8,7,22,.75);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;
+    outline:none;
+    transition:border-color .25s, box-shadow .25s;
+  }
+  #code::placeholder{color:rgba(255,255,255,.22);letter-spacing:.5em;text-indent:.5em}
+  #code:focus{border-color:rgba(247,217,139,.55);box-shadow:0 0 0 4px rgba(247,217,139,.1)}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+  .btn{
+    width:100%;padding:14px 18px;border:0;border-radius:14px;cursor:pointer;
+    font-family:inherit;font-size:1.02rem;font-weight:700;
+    color:#2a1c05;
+    background:linear-gradient(180deg,#ffe6a8,#e8b962);
+    box-shadow:0 10px 26px rgba(232,185,98,.22);
+    transition:transform .15s ease, box-shadow .2s;
+  }
+  .btn:active{transform:scale(.985);box-shadow:0 6px 16px rgba(232,185,98,.18)}
+  .err{
+    min-height:1.4em;margin:0;font-size:.86rem;color:#ff9db1;text-align:center;
+    opacity:0;transition:opacity .25s;
+  }
+  .err.on{opacity:1}
+
+  /* ---------- sky ---------- */
+  #sky{
+    display:none;width:min(94vw,430px);
+    flex-direction:column;align-items:center;gap:10px;
+    opacity:0;transition:opacity .7s ease;
+  }
+  #sky.on{display:flex;opacity:1}
+
+  .sky-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .sky-title{margin:0;font-size:1.05rem;font-weight:700;color:var(--ink);opacity:.92}
+  .progress{
+    font-size:.82rem;color:var(--gold);letter-spacing:.04em;
+    border:1px solid var(--line);border-radius:999px;padding:4px 14px;
+    transition:opacity .5s;
+  }
+
+  .field{position:relative;width:100%;aspect-ratio:1/1;margin:2px 0 0}
+
+  .star{
+    position:absolute;
+    left:var(--x);top:var(--y);
+    width:58px;height:58px;margin:-29px 0 0 -29px;
+    padding:0;border:0;background:none;cursor:pointer;
+    transition:left 1.7s cubic-bezier(.45,0,.2,1), top 1.7s cubic-bezier(.45,0,.2,1), width .7s ease, height .7s ease, margin .7s ease;
+    z-index:2;
+  }
+  .star-inner{
+    display:block;width:100%;height:100%;position:relative;
+    animation:float 7s ease-in-out infinite;
+    transition:transform .5s ease, filter .5s ease;
+    filter:drop-shadow(0 0 6px rgba(255,255,255,.18));
+  }
+  @keyframes float{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+  .star svg{width:100%;height:100%;display:block}
+  .star .fill{fill:rgba(255,255,255,.10);stroke:rgba(255,255,255,.62);stroke-width:1.1;transition:fill .5s, stroke .5s}
+  .star .num{
+    position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);
+    text-align:center;line-height:1;
+    font-size:.62rem;font-weight:700;color:rgba(255,255,255,.72);
+    transition:color .5s;
+  }
+  .star.opened .fill{fill:url(#goldGrad);stroke:rgba(255,236,190,.9)}
+  .star.opened .num{color:#3a2604}
+  .star.opened .star-inner{filter:drop-shadow(0 0 12px rgba(247,217,139,.55))}
+  .star:active .star-inner{transform:scale(.92)}
+
+  .field.heart .star{width:34px;height:34px;margin:-17px 0 0 -17px}
+  .field.heart .star-inner{animation:none;filter:drop-shadow(0 0 9px rgba(247,217,139,.5))}
+
+  #heartCenter{
+    position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) scale(.9);
+    text-align:center;opacity:0;pointer-events:none;
+    transition:opacity 1.2s ease .35s, transform 1.2s ease .35s;
+    width:74%;
+  }
+  #heartCenter.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #heartName{
+    font-family:'Almarai',system-ui,sans-serif;font-weight:800;
+    font-size:clamp(2.2rem,12vw,3.2rem);
+    line-height:1.3;
+    background:linear-gradient(180deg,#fff6dc,#f3c97e 55%,#d99f4c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 16px rgba(247,217,139,.35));
+  }
+  .heart-line{margin:0;font-size:.9rem;color:var(--gold);opacity:.9;line-height:1.9}
+
+  #heartPath{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease}
+  .field.heart #heartPath{opacity:1}
+  #heartLine{stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 2.1s cubic-bezier(.4,0,.2,1)}
+  .field.heart #heartLine{stroke-dashoffset:0}
+
+  .hint{margin:0;font-size:.82rem;color:var(--muted);text-align:center;transition:opacity .5s}
+
+  #photos{display:none;width:100%;margin-top:14px;grid-template-columns:repeat(2,1fr);gap:10px}
+  #photos.on{display:grid;animation:fadeUp .9s ease both}
+  #photos img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.12)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* ---------- sheet ---------- */
+  #sheet{
+    position:fixed;inset:0;z-index:60;
+    display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(4,5,16,.62);
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+    padding:0 0 calc(74px + env(safe-area-inset-bottom));
+  }
+  #sheet.open{opacity:1;pointer-events:auto}
+  .sheet-card{
+    width:min(94vw,430px);
+    background:linear-gradient(180deg,#1b1440,#0e0b22);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:26px 20px 18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);
+    transform:translateY(22px);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  #sheet.open .sheet-card{transform:none}
+  .sheet-star{font-size:1.4rem;color:var(--gold);text-align:center;margin-bottom:8px;filter:drop-shadow(0 0 10px rgba(247,217,139,.5))}
+  .sheet-text{
+    margin:0 0 20px;font-size:1.12rem;line-height:2;text-align:center;color:#fbf6ec;
+    min-height:3em;
+  }
+  .sheet-foot{display:flex;align-items:center;margin-top:4px}
+  .sheet-count{display:block;margin:0 0 14px;text-align:center;font-size:.78rem;color:var(--muted)}
+  .sheet-foot .btn{width:100%;padding:13px 26px;font-size:.98rem}
+
+  @media (max-height:680px){
+    .stage{gap:8px;padding-top:14px;padding-bottom:14px}
+    .field{width:min(80vw,340px)}
+  }
+</style>
+</head>
+<body>
+<div id="dots" aria-hidden="true"></div>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff0c4"/>
+      <stop offset="55%" stop-color="#f7d98b"/>
+      <stop offset="100%" stop-color="#dfa952"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<main class="stage">
+  <section id="lock">
+    <div class="kicker">هدية صغيرة</div>
+    <h1 class="lock-title">في حاجة مستنياكي جوه</h1>
+    <p class="lock-sub">اكتبي الكود اللي وصلك وافتحيها</p>
+    <form class="code-box" id="codeForm" autocomplete="off">
+      <input id="code" type="text" inputmode="text" maxlength="10" autocapitalize="none" autocorrect="off"
+             placeholder="••••" aria-label="الكود" autocomplete="off" spellcheck="false">
+      <button class="btn" type="submit">افتحي الهدية</button>
+      <p class="err" id="err">الكود مش مظبوط، جرّبي تاني</p>
+    </form>
+  </section>
+
+  <section id="sky" aria-live="polite">
+    <div class="sky-head">
+      <p class="sky-title">عشر نجوم، كل نجمة فيها كلمة</p>
+      <div class="progress" id="progress">٠ من ١٠</div>
+    </div>
+    <div class="field" id="field">
+      <svg id="heartPath" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path id="heartLine" d="" fill="rgba(247,217,139,.055)" stroke="url(#goldGrad)" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round" pathLength="1000"/>
+      </svg>
+      <div id="heartCenter">
+        <div id="heartName">آية</div>
+      </div>
+    </div>
+    <p class="hint" id="hint">دوسي على النجمة، واحدة واحدة</p>
+    <div id="photos"></div>
+  </section>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetText">
+  <div class="sheet-card">
+    <div class="sheet-star" aria-hidden="true">★</div>
+    <span class="sheet-count" id="sheetCount"></span>
+    <p class="sheet-text" id="sheetText"></p>
+    <div class="sheet-foot">
+      <button class="btn" id="sheetClose" type="button">تمام</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =======================================================================
+   كل حاجة بتتظبط من هنا. غيّر الاسم أو الكود أو الرسايل أو الصور من غير
+   ما تلمس باقي الكود.
+   ======================================================================= */
+const CONFIG = {
+  name: "آية",
+  codes: ["love", "2026"],   // الكود الأساسي + كود احتياطي، مش بيفرق كبير أو صغير
+  messages: [
+    "من يوم ما عرفتك، الدنيا بقت أوسع",
+    "أيامي بقت أحلى بوجودك",
+    "ضحكتك أحلى حاجة في يومي",
+    "معاك بحس إني في أمان",
+    "التفاصيل الصغيرة اللي بتعملها مش بتعدي عليا",
+    "لو رجع بيا الزمن، هختارك تاني في كل مرة",
+    "من أول لحظة حسيت إنك مختلفة",
+    "كل يوم معاك رحلة جديدة بحبها",
+    "إنت أجمل حاجة حصلتلي السنة دي",
+    "وفي أي حتة في الكون، هختارك إنت"
+  ],
+  // صور اختيارية: تحط مسار صورة (images/1.jpg) أو لينك https كامل
+  photos: []
+};
+/* ===================================================================== */
+
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const toLatin = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+/* ---------- background dots ---------- */
+(function dots(){
+  const box = document.getElementById('dots');
+  const n = 70;
+  let html = '';
+  for (let i = 0; i < n; i++){
+    const s = (Math.random() * 1.8 + 1).toFixed(1);
+    const x = (Math.random() * 100).toFixed(2);
+    const y = (Math.random() * 100).toFixed(2);
+    const d = (Math.random() * 5).toFixed(1);
+    const dl = (Math.random() * 5).toFixed(1);
+    html += '<i class="dot" style="width:'+s+'px;height:'+s+'px;left:'+x+'%;top:'+y+'%;animation-delay:'+dl+'s;animation-duration:'+(d*1.2+3).toFixed(1)+'s"></i>';
+  }
+  box.innerHTML = html;
+})();
+
+/* ---------- lock ---------- */
+const lock = document.getElementById('lock');
+const sky = document.getElementById('sky');
+const codeInput = document.getElementById('code');
+const errEl = document.getElementById('err');
+
+document.getElementById('codeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const val = toLatin(codeInput.value).trim().toLowerCase();
+  if (CONFIG.codes.some(c => String(c).toLowerCase() === val)){
+    lock.classList.add('bye');
+    setTimeout(() => { lock.style.display = 'none'; openSky(); }, 480);
+  } else {
+    errEl.classList.add('on');
+    codeInput.classList.remove('shake');
+    void codeInput.offsetWidth;
+    codeInput.classList.add('shake');
+    codeInput.value = '';
+    codeInput.focus();
+  }
+});
+codeInput.addEventListener('input', () => { errEl.classList.remove('on'); });
+codeInput.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+
+/* ---------- stars ---------- */
+const field = document.getElementById('field');
+const STAR_PATH = "M12 2.4l2.98 6.04 6.67.97-4.83 4.7 1.14 6.64L12 17.6l-5.96 3.15 1.14-6.64-4.83-4.7 6.67-.97L12 2.4z";
+const scatter = [
+  {x:50,y:13},{x:77,y:23},{x:89,y:48},{x:76,y:76},{x:50,y:88},
+  {x:24,y:76},{x:11,y:48},{x:23,y:23},{x:33,y:51},{x:67,y:51}
+];
+
+const stars = [];
+CONFIG.messages.forEach((msg, i) => {
+  const b = document.createElement('button');
+  b.className = 'star';
+  b.type = 'button';
+  b.dataset.i = i;
+  b.style.setProperty('--x', scatter[i].x + '%');
+  b.style.setProperty('--y', scatter[i].y + '%');
+  b.setAttribute('aria-label', 'نجمة ' + AR(i + 1));
+  b.innerHTML =
+    '<span class="star-inner" style="animation-delay:' + (i * 0.42).toFixed(2) + 's">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="' + STAR_PATH + '"/></svg>' +
+      '<span class="num">' + AR(i + 1) + '</span>' +
+    '</span>';
+  b.addEventListener('click', () => openStar(i));
+  field.appendChild(b);
+  stars.push(b);
+});
+
+/* ---------- heart geometry ---------- */
+const HEART = (function () {
+  const N = 400, pts = [];
+  for (let i = 0; i <= N; i++){
+    const t = i / N * Math.PI * 2;
+    pts.push([
+      16 * Math.pow(Math.sin(t), 3),
+      13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)
+    ]);
+  }
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const L = 7, R = 93, T = 10, B = 94;
+  const mapped = pts.map(([x, y]) => [
+    L + (x - minX) / (maxX - minX) * (R - L),
+    T + (maxY - y) / (maxY - minY) * (B - T)
+  ]);
+  const cum = [0];
+  for (let i = 1; i < mapped.length; i++){
+    cum.push(cum[i-1] + Math.hypot(mapped[i][0] - mapped[i-1][0], mapped[i][1] - mapped[i-1][1]));
+  }
+  const total = cum[cum.length - 1];
+  const d = mapped.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' ');
+  function at(k){
+    const target = total * k;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < target) i++;
+    return mapped[i];
+  }
+  return { d, at };
+})();
+
+/* ---------- state ---------- */
+const STORE_KEY = 'stars-opened-v1';
+let opened = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+  if (Array.isArray(saved)) saved.forEach(i => { if (i >= 0 && i < CONFIG.messages.length) opened.add(i); });
+} catch (e) {}
+let heartDone = false;
+
+function paint(){
+  stars.forEach((s, i) => s.classList.toggle('opened', opened.has(i)));
+  document.getElementById('progress').textContent = AR(opened.size) + ' من ' + AR(CONFIG.messages.length);
+}
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify([...opened])); } catch (e) {}
+}
+
+/* ---------- sheet ---------- */
+const sheet = document.getElementById('sheet');
+const sheetText = document.getElementById('sheetText');
+const sheetCount = document.getElementById('sheetCount');
+let activeStar = -1;
+
+function openStar(i){
+  activeStar = i;
+  sheetText.textContent = CONFIG.messages[i];
+  sheetCount.textContent = 'نجمة ' + AR(i + 1) + ' من ' + AR(CONFIG.messages.length);
+  sheet.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  if (!opened.has(i)){
+    opened.add(i);
+    save();
+    paint();
+  }
+}
+function closeSheet(){
+  sheet.classList.remove('open');
+  document.body.style.overflow = '';
+  if (opened.size === CONFIG.messages.length && !heartDone) setTimeout(formHeart, 380);
+}
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+
+/* ---------- heart ---------- */
+function formHeart(){
+  if (heartDone) return;
+  heartDone = true;
+
+  const n = CONFIG.messages.length;
+  const targets = Array.from({ length: n }, (_, k) => HEART.at(k / n));
+  document.getElementById('heartLine').setAttribute('d', HEART.d);
+
+  // كل نجمة تروح لأقرب مكان على خط القلب
+  const used = new Set();
+  stars.forEach((s, i) => {
+    const cx = parseFloat(s.style.getPropertyValue('--x'));
+    const cy = parseFloat(s.style.getPropertyValue('--y'));
+    let best = -1, bestD = Infinity;
+    targets.forEach((t, k) => {
+      if (used.has(k)) return;
+      const d = Math.hypot(t[0] - cx, t[1] - cy);
+      if (d < bestD){ bestD = d; best = k; }
+    });
+    used.add(best);
+    s.style.setProperty('--x', targets[best][0].toFixed(2) + '%');
+    s.style.setProperty('--y', targets[best][1].toFixed(2) + '%');
+  });
+
+  document.getElementById('progress').style.opacity = '0';
+  document.querySelector('.sky-title').textContent = 'كل النجوم اتفتحت';
+  const hint = document.getElementById('hint');
+  hint.style.opacity = '0';
+  field.classList.add('heart');
+
+  setTimeout(() => {
+    document.getElementById('heartCenter').classList.add('on');
+    hint.innerHTML = '<span class="heart-line">عشر نجوم… وكلهم ليكي</span>';
+    hint.style.opacity = '1';
+    showPhotos();
+  }, 1700);
+}
+
+function showPhotos(){
+  const list = (CONFIG.photos || []).filter(Boolean);
+  if (!list.length) return;
+  const box = document.getElementById('photos');
+  box.innerHTML = list.map(src => '<img src="' + src + '" alt="" loading="lazy">').join('');
+  box.classList.add('on');
+}
+
+/* ---------- boot ---------- */
+paint();
+function openSky(){
+  sky.classList.add('on');
+  document.getElementById('heartName').textContent = CONFIG.name;
+  if (opened.size === CONFIG.messages.length) setTimeout(formHeart, 500);
+}
+</script>
+</body>
+</html>
